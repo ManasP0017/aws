@@ -1,42 +1,43 @@
-# AWS Practical Guide for Free Tier Services
+# AWS Cloud Computing Midterm Guide 🚀
 
-This guide provides concise, step-by-step instructions for performing common cloud tasks on Amazon Web Services (AWS), focusing on services available within the AWS Free Tier.
+A comprehensive, step-by-step guide covering six key tasks for an AWS cloud computing lab midterm. This guide provides all necessary steps, commands, and code snippets for each task.
 
 ## Table of Contents
-
-1.  [Hosting Static Websites on AWS S3 and EC2](#1-hosting-static-websites-on-aws-s3-and-ec2)
-2.  [EC2 Setup and MySQL Database Management](#2-ec2-setup-and-mysql-database-management)
-3.  [Web Application Deployment using AWS Elastic Beanstalk](#3-web-application-deployment-using-aws-elastic-beanstalk)
-4.  [Serverless Computing – S3 and Lambda Integration](#4-serverless-computing--s3-and-lambda-integration)
-5.  [EC2 Auto Scaling using Launch Templates and Scaling Policies](#5-ec2-auto-scaling-using-launch-templates-and-scaling-policies)
-6.  [S3 Bucket File Management and Public Access Configuration](#6-s3-bucket-file-management-and-public-access-configuration)
+1. [Hosting Static Websites on AWS S3 and EC2](#1-hosting-static-websites-on-aws-s3-and-ec2)
+2. [EC2 Setup and MySQL Database Management](#2-ec2-setup-and-mysql-database-management)
+3. [Web Application Deployment using AWS Elastic Beanstalk](#3-web-application-deployment-using-aws-elastic-beanstalk)
+4. [Serverless Computing – S3 and Lambda Integration](#4-serverless-computing--s3-and-lambda-integration)
+5. [EC2 Auto Scaling using Launch Templates and Scaling Policies](#5-ec2-auto-scaling-using-launch-templates-and-scaling-policies)
+6. [S3 Bucket File Management and Public Access Configuration](#6-s3-bucket-file-management-and-public-access-configuration)
 
 ---
 
 ## 1. Hosting Static Websites on AWS S3 and EC2
 
-You can host a static website using either S3 for a serverless approach or an EC2 instance for a traditional server setup.
+This section covers hosting a static website using two different methods: AWS S3 for a serverless approach and an EC2 instance for a traditional server-based approach.
 
-### Method 1: Using S3 (Simple & Serverless)
+### Part A: Hosting on AWS S3 📁
 
-1.  **Create an S3 Bucket:**
-    * Navigate to the S3 console and click **Create bucket**.
-    * Provide a globally unique name (e.g., `your-unique-site.com`).
-    * In the **Public access settings** section, uncheck **Block all public access** and acknowledge the warning.
+This method is serverless, cost-effective, and highly scalable for static content.
+
+1.  **Create an S3 Bucket**:
+    * Navigate to the S3 console in AWS.
+    * Click **Create bucket**.
+    * Give it a **globally unique name** (e.g., `my-unique-midterm-website`).
+    * Under **Block Public Access settings for this bucket**, uncheck **Block all public access** and acknowledge the warning.
     * Click **Create bucket**.
 
-2.  **Upload Your Website Files:**
-    * Open your new bucket and upload your static files (`index.html`, `styles.css`, etc.).
+2.  **Upload Your Website Files**:
+    * Click on your new bucket and upload your `index.html` and `error.html` files.
 
-3.  **Enable Static Website Hosting:**
+3.  **Enable Static Website Hosting**:
     * Go to the **Properties** tab of your bucket.
     * Scroll to **Static website hosting** and click **Edit**.
-    * Select **Enable**, specify your `index.html` as the **Index document**, and save changes.
-    * Copy the **Bucket website endpoint** URL.
+    * Select **Enable**, set `index.html` as the index document and `error.html` as the error document, and save changes.
 
-4.  **Set Bucket Policy:**
-    * Go to the **Permissions** tab and click **Edit** under **Bucket policy**.
-    * Paste the following JSON, replacing `YOUR-BUCKET-NAME` with your bucket's actual name.
+4.  **Add a Bucket Policy for Public Access**:
+    * Go to the **Permissions** tab and edit the **Bucket policy**.
+    * Paste the following JSON, replacing `my-unique-midterm-website` with your bucket name.
     ```json
     {
         "Version": "2012-10-17",
@@ -46,240 +47,276 @@ You can host a static website using either S3 for a serverless approach or an EC
                 "Effect": "Allow",
                 "Principal": "*",
                 "Action": "s3:GetObject",
-                "Resource": "arn:aws:s3:::YOUR-BUCKET-NAME/*"
+                "Resource": "arn:aws:s3:::my-unique-midterm-website/*"
             }
         ]
     }
     ```
-    * Save the policy. Your site is now live at the endpoint URL.
+    * Save the policy. Your website is now live at the endpoint URL found in the **Static website hosting** section.
 
-### Method 2: Using EC2 (Virtual Server)
+---
 
-1.  **Launch EC2 Instance:**
-    * Go to the EC2 console -> **Launch instance**.
-    * Choose an Amazon Machine Image (AMI), such as **Amazon Linux 2**.
-    * Select the `t2.micro` instance type (Free Tier eligible).
-    * Create or select a key pair for SSH access.
-    * In **Network settings**, create a security group allowing **HTTP** (Port 80) and **SSH** (Port 22) traffic.
-    * Launch the instance.
+### Part B: Hosting on an EC2 Instance 🖥️
 
-2.  **Connect and Install a Web Server:**
-    * Connect to your instance via SSH using its Public IP and your key pair.
-    * Run the following commands to install and start the Apache web server:
+This method gives you a full virtual server for more control.
+
+1.  **Launch an EC2 Instance**:
+    * Navigate to the EC2 console and click **Launch instances**.
+    * Choose an AMI like **Amazon Linux 2** and an instance type like **t2.micro**.
+    * Create and download a new **key pair**.
+
+2.  **Configure Security Group**:
+    * In the **Network settings**, create a security group that allows inbound traffic on **SSH** (Port 22) from your IP and **HTTP** (Port 80) from anywhere (`0.0.0.0/0`).
+
+3.  **Launch and Connect**:
+    * Launch the instance and connect to it using SSH with the key pair you downloaded.
+
+4.  **Install and Start a Web Server**:
+    * Once connected, run these commands to install and start the Apache web server:
     ```bash
+    # Update packages
     sudo yum update -y
+
+    # Install Apache
     sudo yum install -y httpd
+
+    # Start and enable Apache service
     sudo systemctl start httpd
     sudo systemctl enable httpd
     ```
 
-3.  **Add Your Website Files:**
-    * Place your website files (e.g., `index.html`) in the Apache web root directory: `/var/www/html/`.
-
-4.  **Access Your Site:**
-    * Open a web browser and navigate to your EC2 instance's **Public IPv4 address**.
+5.  **Create Your Website File**:
+    * Create a simple `index.html` file in Apache's web root:
+    ```bash
+    echo "<h1>Hello from my EC2 Web Server!</h1>" | sudo tee /var/www/html/index.html
+    ```
+    * Access your site by pasting the instance's **Public IPv4 address** into your browser.
 
 ---
 
 ## 2. EC2 Setup and MySQL Database Management
 
-Set up a MySQL database on a free-tier EC2 instance.
+This task involves launching an EC2 instance and setting up a MySQL server on it, complete with a database, stored procedures, and triggers.
 
-1.  **Launch EC2 Instance:**
-    * Follow Step 1 from the "EC2 (Virtual Server)" section above.
+1.  **Launch and Connect to EC2**:
+    * Launch an **Amazon Linux 2** EC2 instance as described above.
+    * In the security group, allow **SSH** (Port 22) and **MySQL/Aurora** (Port 3306) from **My IP**.
 
-2.  **Install MySQL Server:**
-    * Connect to your instance via SSH.
-    * For **Amazon Linux 2**, run:
+2.  **Install MySQL Server**:
+    * Connect via SSH and run the following commands:
     ```bash
+    # Install MySQL repository
+    sudo wget [https://dev.mysql.com/get/mysql80-community-release-el7-3.noarch.rpm](https://dev.mysql.com/get/mysql80-community-release-el7-3.noarch.rpm)
+    sudo rpm -ivh mysql80-community-release-el7-3.noarch.rpm
     sudo yum update -y
-    sudo yum install -y mysql-server
-    sudo systemctl start mysqld
-    sudo systemctl enable mysqld
+
+    # Install MySQL server
+    sudo yum install -y mysql-community-server
     ```
 
-3.  **Secure MySQL Installation:**
-    * Run the security script and follow the prompts to set a root password and apply security settings.
-    ```bash
-    sudo mysql_secure_installation
-    ```
+3.  **Start and Secure MySQL**:
+    * Start the MySQL service: `sudo systemctl start mysqld`.
+    * Find the temporary root password: `sudo grep 'temporary password' /var/log/mysqld.log`.
+    * Run the security script and follow the prompts to set a new password: `sudo mysql_secure_installation`.
 
-4.  **Create Database and Tables:**
-    * Log in to MySQL: `mysql -u root -p`
-    * Create a database and a sample table.
+4.  **Create Database and Tables**:
+    * Log in to MySQL: `mysql -u root -p`.
+    * Run the following SQL commands:
     ```sql
-    CREATE DATABASE my_app;
-    USE my_app;
-    CREATE TABLE users (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        username VARCHAR(50) NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    CREATE DATABASE company;
+    USE company;
+
+    CREATE TABLE Employees (
+        emp_id INT PRIMARY KEY AUTO_INCREMENT,
+        emp_name VARCHAR(100),
+        salary DECIMAL(10, 2)
+    );
+
+    CREATE TABLE SalaryAudit (
+        audit_id INT PRIMARY KEY AUTO_INCREMENT,
+        emp_id INT,
+        old_salary DECIMAL(10, 2),
+        new_salary DECIMAL(10, 2),
+        change_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
     ```
 
-5.  **Create a Trigger:**
-    * This trigger logs new user insertions into an `audit` table.
+5.  **Create a Stored Procedure and Trigger**:
+    * While in the MySQL prompt, run these commands:
     ```sql
-    -- First, create the audit table
-    CREATE TABLE audit (
-        note VARCHAR(255) NOT NULL,
-        log_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
+    -- Stored Procedure to add a new employee
+    DELIMITER $$
+    CREATE PROCEDURE AddEmployee(IN name VARCHAR(100), IN initial_salary DECIMAL(10, 2))
+    BEGIN
+        INSERT INTO Employees (emp_name, salary) VALUES (name, initial_salary);
+    END$$
+    DELIMITER ;
 
-    -- Now, create the trigger
-    DELIMITER //
-    CREATE TRIGGER after_user_insert
-    AFTER INSERT ON users
+    -- Trigger to log salary updates
+    DELIMITER $$
+    CREATE TRIGGER before_employee_update
+    BEFORE UPDATE ON Employees
     FOR EACH ROW
     BEGIN
-        INSERT INTO audit(note) VALUES(CONCAT('New user added with ID: ', NEW.id));
-    END; //
-    DELIMITAER ;
-    ```
-
-6.  **Create a Stored Procedure:**
-    * This procedure retrieves a user by their ID.
-    ```sql
-    DELIMITER //
-    CREATE PROCEDURE GetUserByID(IN userId INT)
-    BEGIN
-        SELECT * FROM users WHERE id = userId;
-    END; //
+        IF OLD.salary <> NEW.salary THEN
+            INSERT INTO SalaryAudit(emp_id, old_salary, new_salary)
+            VALUES(OLD.emp_id, OLD.salary, NEW.salary);
+        END IF;
+    END$$
     DELIMITER ;
     ```
-    * Call it with: `CALL GetUserByID(1);`
+
+6.  **Test Your Work**:
+    * Call the procedure: `CALL AddEmployee('Charlie', 80000.00);`
+    * Update a salary to test the trigger: `UPDATE Employees SET salary = 65000.00 WHERE emp_name = 'Alice';`
+    * Verify the results with `SELECT * FROM Employees;` and `SELECT * FROM SalaryAudit;`.
 
 ---
 
 ## 3. Web Application Deployment using AWS Elastic Beanstalk
 
-Deploy a web application without managing the underlying infrastructure.
+Elastic Beanstalk (EB) automates the deployment and scaling of web applications.
 
-1.  **Create an Application:**
-    * Go to the Elastic Beanstalk console and click **Create application**.
+1.  **Prepare Your Application**:
+    * Create a folder `flask-app` containing two files:
+    * `application.py`:
+        ```python
+        from flask import Flask
+        application = Flask(__name__)
+        @application.route('/')
+        def hello_world():
+            return 'Hello, World! This is my Elastic Beanstalk App.'
+        ```
+    * `requirements.txt`:
+        ```
+        Flask==2.0.1
+        ```
+    * Create a **zip file** containing these two files (not the parent folder).
+
+2.  **Create an EB Application**:
+    * Navigate to the Elastic Beanstalk console and click **Create application**.
     * Enter an **Application name**.
 
-2.  **Configure Environment:**
-    * Choose a platform (e.g., **Node.js, Python, Java**).
-    * For **Application code**, select **Sample application** to start quickly.
-
-3.  **Select Free Tier Preset:**
-    * Under **Presets**, choose **Single instance (free tier eligible)**. This automatically configures a `t2.micro` EC2 instance.
-
-4.  **Launch:**
-    * Click **Create application**. Elastic Beanstalk provisions all necessary resources.
-    * Once the environment health is **Ok**, click the URL to view your deployed application.
-
-5.  **Deploy Your Code:**
-    * Zip your application source code.
-    * On your environment's dashboard, click **Upload and Deploy** to deploy your own code.
+3.  **Configure and Deploy**:
+    * Choose **Web server environment** and select the **Python** platform.
+    * Select **Upload your code** and upload the zip file you created.
+    * Click **Create application**. EB will provision the environment, which takes a few minutes.
+    * Once the environment health is "Ok", click the URL at the top of the dashboard to see your live app.
 
 ---
 
 ## 4. Serverless Computing – S3 and Lambda Integration
 
-Create a serverless workflow where an S3 event triggers a Lambda function.
+Create an event-driven workflow where uploading a file to S3 automatically triggers a Lambda function.
 
-1.  **Create an S3 Bucket:**
-    * Create a new S3 bucket (e.g., `my-lambda-source-bucket`). Keep public access blocked.
+1.  **Create an S3 Bucket**:
+    * Create a new S3 bucket (e.g., `my-lambda-trigger-bucket`) with default settings (public access blocked).
 
-2.  **Create a Lambda Function:**
-    * In the Lambda console, click **Create function**.
-    * Select **Author from scratch**.
-    * Give it a name (e.g., `S3-Event-Processor`) and choose a runtime (e.g., **Python 3.9**).
-    * Click **Create function**.
+2.  **Create an IAM Role for Lambda**:
+    * Go to the IAM console -> **Roles** -> **Create role**.
+    * Select **AWS service** for the trusted entity and **Lambda** for the use case.
+    * Attach the `AWSLambdaS3ExecutionRole` permission policy.
+    * Name the role (e.g., `LambdaS3AccessRole`) and create it.
 
-3.  **Write and Deploy Lambda Code:**
-    * In the **Code source** editor, paste the following Python code. This logs the name of the file uploaded to S3.
+3.  **Create the Lambda Function**:
+    * Navigate to the Lambda console and click **Create function**.
+    * Select **Author from scratch**, give it a name, and choose a **Python** runtime.
+    * Under **Permissions**, choose **Use an existing role** and select the `LambdaS3AccessRole` you just created.
+
+4.  **Add the Lambda Code**:
+    * In the code editor, paste the following Python code and click **Deploy**.
     ```python
     import json
 
     def lambda_handler(event, context):
-        bucket = event['Records'][0]['s3']['bucket']['name']
-        key = event['Records'][0]['s3']['object']['key']
-        print(f"File {key} was uploaded to bucket {bucket}.")
+        bucket_name = event['Records'][0]['s3']['bucket']['name']
+        file_key = event['Records'][0]['s3']['object']['key']
+        print(f"File '{file_key}' was uploaded to bucket '{bucket_name}'.")
         return {
             'statusCode': 200,
-            'body': json.dumps(f'Processed file: {key}')
+            'body': json.dumps(f'Successfully processed {file_key}!')
         }
     ```
-    * Click the **Deploy** button to save your code.
 
-4.  **Add an S3 Trigger:**
-    * In the function designer above the code, click **+ Add trigger**.
-    * Select **S3** as the source.
-    * Choose the bucket you created.
-    * Set the **Event type** to **All object create events**.
-    * Acknowledge the recursive invocation warning and click **Add**.
+5.  **Add the S3 Trigger**:
+    * In the function overview, click **Add trigger**.
+    * Select **S3** as the source, choose your bucket, and set the event type to **All object create events**.
 
-5.  **Test the Integration:**
-    * Upload any file to your source S3 bucket.
-    * Go to the **Monitor** tab in your Lambda function and **View CloudWatch logs** to see the output.
+6.  **Test the Integration**:
+    * Upload any file to your S3 bucket.
+    * Check the function's logs in **CloudWatch** (via the **Monitor** tab) to confirm it was triggered successfully.
 
 ---
 
 ## 5. EC2 Auto Scaling using Launch Templates and Scaling Policies
 
-Automatically scale your EC2 instances based on demand.
+Auto Scaling ensures your application can automatically scale in and out to meet demand.
 
-1.  **Create a Launch Template:**
-    * In the EC2 console, go to **Launch Templates** -> **Create launch template**.
-    * Provide a template name (e.g., `my-web-app-template`).
-    * Choose an AMI and set the instance type to `t2.micro`.
-    * Select a key pair and a security group that allows HTTP access.
+1.  **Create a Launch Template**:
+    * Navigate to **EC2** -> **Launch Templates** -> **Create launch template**.
+    * Give it a name (e.g., `MyWebAppTemplate`).
+    * Choose an **AMI** (`Amazon Linux 2`), **instance type** (`t2.micro`), and a **key pair**.
+    * Select a **security group** that allows HTTP traffic.
+    * Expand **Advanced details** and paste the following into the **User data** field to set up a web server on launch:
+    ```bash
+    #!/bin/bash
+    yum update -y
+    yum install -y httpd
+    systemctl start httpd
+    systemctl enable httpd
+    echo "<h1>Hello from ASG Instance</h1>" > /var/www/html/index.html
+    ```
     * Click **Create launch template**.
 
-2.  **Create an Auto Scaling Group (ASG):**
-    * Go to **Auto Scaling Groups** -> **Create Auto Scaling group**.
-    * Provide a name and select the **launch template** you just created.
-    * Choose your VPC and at least one subnet.
-    * On the **Configure group size** page, set your capacity:
-        * **Desired capacity:** 1
-        * **Minimum capacity:** 1
-        * **Maximum capacity:** 2 (or more)
+2.  **Create an Auto Scaling Group (ASG)**:
+    * Navigate to **EC2** -> **Auto Scaling Groups** -> **Create Auto Scaling group**.
+    * Name the ASG and select the launch template you just created.
+    * Choose a VPC and at least two subnets for high availability.
+    * Set the **Desired capacity** to `2`, **Minimum** to `1`, and **Maximum** to `4`.
 
-3.  **Configure a Scaling Policy:**
-    * Under **Scaling policies**, choose **Target tracking scaling policy**.
-    * Set **Metric type** to **Average CPU utilization**.
-    * Set **Target value** to `50` (this will trigger a scale-out event if CPU exceeds 50%).
-    * Review all settings and click **Create Auto Scaling group**.
+3.  **Configure a Scaling Policy**:
+    * Under **Scaling policies**, select **Target tracking scaling policy**.
+    * Set the **Metric type** to **Average CPU utilization** and the **Target value** to `50`.
+    * Finish creating the Auto Scaling group.
+
+4.  **Verify**:
+    * The ASG will launch two instances. If you stress the CPU on one instance (e.g., using the `stress` tool), the ASG will detect the high average CPU usage and automatically launch a new instance to handle the load.
 
 ---
 
 ## 6. S3 Bucket File Management and Public Access Configuration
 
-Learn to manage files and configure public access for an S3 bucket.
+This task covers the fundamentals of S3 file storage and public access control.
 
-1.  **Create a Bucket:**
-    * Create a new S3 bucket with a unique name. Keep **Block all public access** checked initially.
+1.  **Create an S3 Bucket**:
+    * Create a new S3 bucket with a **globally unique name**.
+    * Keep the default setting **`Block all public access` checked** initially.
 
-2.  **File Management:**
-    * **Upload:** Open the bucket and click **Upload**.
-    * **Download:** Select a file and click **Download**.
-    * **Create Folder:** Click **Create folder**.
-    * **Delete:** Select one or more items and click **Delete**.
+2.  **Upload a File and Confirm Private Access**:
+    * Upload any file to the bucket.
+    * Click the file, copy its **Object URL**, and paste it into your browser. You will see an `AccessDenied` error message.
 
-3.  **Configure Public Access:**
-    * **Step A: Disable Block Public Access Setting:**
-        * Go to the bucket's **Permissions** tab.
-        * Click **Edit** next to **Block public access (bucket settings)**.
-        * Uncheck **Block all public access**, save changes, and confirm.
+3.  **Allow Public Access**:
+    * Go to the bucket's **Permissions** tab.
+    * **Edit** the **Block public access (bucket settings)** and uncheck **Block all public access**. Save the changes.
 
-    * **Step B: Add a Bucket Policy:**
-        * Under **Bucket policy**, click **Edit**.
-        * Paste the following policy to grant public read access to all objects in the bucket. Remember to replace `YOUR-BUCKET-NAME`.
-        ```json
+4.  **Add a Bucket Policy**:
+    * In the **Bucket policy** section, click **Edit**.
+    * Paste the following JSON policy, replacing `your-bucket-name` with your actual bucket name.
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
         {
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Sid": "AllowPublicRead",
-              "Effect": "Allow",
-              "Principal": "*",
-              "Action": "s3:GetObject",
-              "Resource": "arn:aws:s3:::YOUR-BUCKET-NAME/*"
-            }
-          ]
+          "Effect": "Allow",
+          "Principal": "*",
+          "Action": "s3:GetObject",
+          "Resource": "arn:aws:s3:::your-bucket-name/*"
         }
-        ```
-    * Save the policy. All objects in the bucket are now publicly accessible via their Object URL.
+      ]
+    }
+    ```
+    * Save the policy.
+
+5.  **Verify Public Access**:
+    * Refresh the browser tab with the object URL. The file should now be visible. ✅
