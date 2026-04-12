@@ -52,7 +52,7 @@ This method is serverless, cost-effective, and highly scalable for static conten
         ]
     }
     ```
-    * Save the policy. Your website is now live at the endpoint URL found in the **Static website hosting** section.
+    * Save the policy. Your website is now live at the endpoint URL found in the **Static website hosting** section
 
 ---
 
